@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101323">
+  <title>NÉBULA | Asistente personal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #101323;
+      color: #f5f3ff;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    main { width: 100%; max-width: 600px; text-align: center; }
+    .orb {
+      width: 125px;
+      height: 125px;
+      margin: 30px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #d9c8ff, #8264df 40%, #29265c 75%);
+      box-shadow: 0 0 55px #8062dc88;
+    }
+    h1 { letter-spacing: 7px; font-size: 32px; }
+    p { color: #b9b5cc; line-height: 1.6; }
+    input {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #514b70;
+      background: #1b2035;
+      color: white;
+      font-size: 16px;
+      margin: 18px 0 10px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 6px;
+      background: #8064d9;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.secondary { background: #30334c; }
+    #status { min-height: 48px; margin-top: 20px; }
+    footer { color: #77758e; font-size: 12px; margin-top: 35px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="orb"></div>
+  <h1>NÉBULA</h1>
+  <p>Tu asistente personal de inteligencia artificial.</p>
+  <p>Ideas, conocimiento y nuevos proyectos.</p>
+
+  <input id="message" placeholder="Escribe un mensaje para NÉBULA">
+
+  <div>
+    <button onclick="speak()">Escuchar a NÉBULA</button>
+    <button class="secondary" onclick="listen()">Hablar</button>
+    <button class="secondary" onclick="stop()">Detener</button>
+  </div>
+
+  <p id="status">Estoy preparada para comenzar.</p>
+
+  <footer>PROYECTO NÉBULA · VERSIÓN 0.1</footer>
+</main>
+
+<script>
+  const statusText = document.getElementById("status");
+
+  function speak() {
+    const text = document.getElementById("message").value.trim()
+      || "Hola. Soy Nébula. Estoy lista para ayudarte a desarrollar tus proyectos.";
+
+    if (!("speechSynthesis" in window)) {
+      statusText.textContent = "Este navegador no admite voz.";
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "es-US";
+    speech.rate = 0.92;
+
+    const voices = window.speechSynthesis.getVoices();
+    const spanishVoice = voices.find(v =>
+      v.lang.toLowerCase().startsWith("es") &&
+      /female|woman|monica|paulina|helena|sabina/i.test(v.name)
+    ) || voices.find(v => v.lang.toLowerCase().startsWith("es"));
+
+    if (spanishVoice) speech.voice = spanishVoice;
+
+    speech.onstart = () => statusText.textContent = "NÉBULA está hablando...";
+    speech.onend = () => statusText.textContent = "He terminado de hablar.";
+    speech.onerror = () => statusText.textContent = "No se pudo reproducir la voz.";
+
+    window.speechSynthesis.speak(speech);
+  }
+
+  function listen() {
+    const Recognition = window.SpeechRecognition ||
+                        window.webkitSpeechRecognition;
+
+    if (!Recognition) {
+      statusText.textContent = "El reconocimiento de voz no está disponible aquí. Puedes escribir tu mensaje.";
+      return;
+    }
+
+    const recognition = new Recognition();
+    recognition.lang = "es-US";
+    recognition.onstart = () => statusText.textContent = "Te estoy escuchando...";
+    recognition.onresult = event => {
+      document.getElementById("message").value =
+        event.results[0][0].transcript;
+      statusText.textContent = "He recibido tu mensaje. Aún falta conectar mi inteligencia artificial.";
+    };
+    recognition.onerror = () => statusText.textContent = "No pude escuchar. Revisa el permiso del micrófono.";
+    recognition.start();
+  }
+
+  function stop() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    statusText.textContent = "Voz detenida.";
+  }
+</script>
+</body>
+</html>
