@@ -2,135 +2,298 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101323">
-  <title>NÉBULA | Asistente personal</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #101323;
-      color: #f5f3ff;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
-    main { width: 100%; max-width: 600px; text-align: center; }
-    .orb {
-      width: 125px;
-      height: 125px;
-      margin: 30px auto;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #d9c8ff, #8264df 40%, #29265c 75%);
-      box-shadow: 0 0 55px #8062dc88;
-    }
-    h1 { letter-spacing: 7px; font-size: 32px; }
-    p { color: #b9b5cc; line-height: 1.6; }
-    input {
-      width: 100%;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid #514b70;
-      background: #1b2035;
-      color: white;
-      font-size: 16px;
-      margin: 18px 0 10px;
-    }
-    button {
-      border: 0;
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin: 6px;
-      background: #8064d9;
-      color: white;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    button.secondary { background: #30334c; }
-    #status { min-height: 48px; margin-top: 20px; }
-    footer { color: #77758e; font-size: 12px; margin-top: 35px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101323">
+<title>NÉBULA | Asistente personal</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #101323;
+  color: #f5f3ff;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 20px;
+}
+
+main {
+  width: 100%;
+  max-width: 650px;
+  margin: auto;
+  text-align: center;
+}
+
+.orb {
+  width: 95px;
+  height: 95px;
+  margin: 10px auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d9c8ff, #8264df 45%, #29265c);
+  box-shadow: 0 0 45px #8062dc88;
+}
+
+h1 {
+  letter-spacing: 7px;
+  font-size: 30px;
+}
+
+.subtitle {
+  color: #b9b5cc;
+}
+
+#chat {
+  background: #191d31;
+  border: 1px solid #393451;
+  border-radius: 15px;
+  padding: 14px;
+  height: 350px;
+  overflow-y: auto;
+  text-align: left;
+  margin-top: 24px;
+}
+
+.message {
+  padding: 12px;
+  border-radius: 12px;
+  margin: 10px 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nebula {
+  background: #292544;
+}
+
+.user {
+  background: #51418b;
+  margin-left: 30px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 65px;
+  margin-top: 15px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #514b70;
+  background: #1b2035;
+  color: white;
+  font-size: 16px;
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 17px;
+  margin: 5px;
+  background: #8064d9;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #30334c;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#status {
+  min-height: 25px;
+  color: #b9b5cc;
+  font-size: 13px;
+}
+
+footer {
+  color: #77758e;
+  font-size: 12px;
+  margin-top: 25px;
+}
+</style>
 </head>
+
 <body>
 <main>
-  <div class="orb"></div>
-  <h1>NÉBULA</h1>
-  <p>Tu asistente personal de inteligencia artificial.</p>
-  <p>Ideas, conocimiento y nuevos proyectos.</p>
 
-  <input id="message" placeholder="Escribe un mensaje para NÉBULA">
+<div class="orb"></div>
+<h1>NÉBULA</h1>
+<p class="subtitle">Tu asistente personal de inteligencia artificial.</p>
 
-  <div>
-    <button onclick="speak()">Escuchar a NÉBULA</button>
-    <button class="secondary" onclick="listen()">Hablar</button>
-    <button class="secondary" onclick="stop()">Detener</button>
+<div id="chat" aria-live="polite">
+  <div class="message nebula">
+    Hola. Soy NÉBULA. Estoy lista para conversar contigo, investigar y desarrollar tus proyectos. ¿Qué hacemos hoy?
   </div>
+</div>
 
-  <p id="status">Estoy preparada para comenzar.</p>
+<textarea id="message" placeholder="Escribe tu mensaje aquí..."></textarea>
 
-  <footer>PROYECTO NÉBULA · VERSIÓN 0.1</footer>
+<div>
+  <button id="sendButton" onclick="sendMessage()">Enviar</button>
+  <button class="secondary" onclick="listen()">Hablar</button>
+  <button class="secondary" onclick="speakLast()">Escuchar</button>
+  <button class="secondary" onclick="stopSpeech()">Detener voz</button>
+</div>
+
+<p id="status">Estoy preparada para comenzar.</p>
+
+<footer>PROYECTO NÉBULA · VERSIÓN 0.2</footer>
+
 </main>
 
 <script>
-  const statusText = document.getElementById("status");
+const API_URL = "https://nebula-brain.luiscaal1327.workers.dev";
 
-  function speak() {
-    const text = document.getElementById("message").value.trim()
-      || "Hola. Soy Nébula. Estoy lista para ayudarte a desarrollar tus proyectos.";
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const statusText = document.getElementById("status");
+const sendButton = document.getElementById("sendButton");
 
-    if (!("speechSynthesis" in window)) {
-      statusText.textContent = "Este navegador no admite voz.";
-      return;
+let history = [];
+let lastAnswer = "";
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+  const message = input.value.trim();
+
+  if (!message) {
+    statusText.textContent = "Escribe un mensaje primero.";
+    return;
+  }
+
+  input.value = "";
+  addMessage(message, "user");
+  history.push({ role: "user", text: message });
+
+  sendButton.disabled = true;
+  statusText.textContent = "NÉBULA está pensando...";
+
+  try {
+    const recentHistory = history.slice(-12);
+
+    const conversation = recentHistory.map(item =>
+      (item.role === "user" ? "Usuario: " : "NÉBULA: ") + item.text
+    ).join("\n\n");
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: "Continúa esta conversación en español centroamericano:\n\n" + conversation
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Error de conexión.");
     }
 
+    if (!data.answer) {
+      throw new Error("No recibí una respuesta.");
+    }
+
+    lastAnswer = data.answer;
+    history.push({ role: "assistant", text: data.answer });
+
+    addMessage(data.answer, "nebula");
+    statusText.textContent = "NÉBULA está lista para escucharte.";
+
+  } catch (error) {
+    history.pop();
+    statusText.textContent = "No pude conectar: " + error.message;
+  } finally {
+    sendButton.disabled = false;
+  }
+}
+
+function speakLast() {
+  if (!lastAnswer) {
+    statusText.textContent = "Todavía no tengo una respuesta para leer.";
+    return;
+  }
+
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "La voz no está disponible en este navegador.";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(lastAnswer);
+  speech.lang = "es-US";
+  speech.rate = 0.92;
+
+  const voices = window.speechSynthesis.getVoices();
+  const spanishVoice = voices.find(v =>
+    v.lang.toLowerCase().startsWith("es")
+  );
+
+  if (spanishVoice) speech.voice = spanishVoice;
+
+  window.speechSynthesis.speak(speech);
+  statusText.textContent = "NÉBULA está hablando...";
+}
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    statusText.textContent = "El reconocimiento de voz no está disponible. Puedes escribir.";
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "es-US";
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    statusText.textContent = "Te estoy escuchando...";
+  };
+
+  recognition.onresult = event => {
+    input.value = event.results[0][0].transcript;
+    statusText.textContent = "Mensaje recibido. Pulsa Enviar.";
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "No pude escuchar. Revisa el permiso del micrófono.";
+  };
+
+  recognition.start();
+}
+
+function stopSpeech() {
+  if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "es-US";
-    speech.rate = 0.92;
-
-    const voices = window.speechSynthesis.getVoices();
-    const spanishVoice = voices.find(v =>
-      v.lang.toLowerCase().startsWith("es") &&
-      /female|woman|monica|paulina|helena|sabina/i.test(v.name)
-    ) || voices.find(v => v.lang.toLowerCase().startsWith("es"));
-
-    if (spanishVoice) speech.voice = spanishVoice;
-
-    speech.onstart = () => statusText.textContent = "NÉBULA está hablando...";
-    speech.onend = () => statusText.textContent = "He terminado de hablar.";
-    speech.onerror = () => statusText.textContent = "No se pudo reproducir la voz.";
-
-    window.speechSynthesis.speak(speech);
   }
+  statusText.textContent = "Voz detenida.";
+}
 
-  function listen() {
-    const Recognition = window.SpeechRecognition ||
-                        window.webkitSpeechRecognition;
-
-    if (!Recognition) {
-      statusText.textContent = "El reconocimiento de voz no está disponible aquí. Puedes escribir tu mensaje.";
-      return;
-    }
-
-    const recognition = new Recognition();
-    recognition.lang = "es-US";
-    recognition.onstart = () => statusText.textContent = "Te estoy escuchando...";
-    recognition.onresult = event => {
-      document.getElementById("message").value =
-        event.results[0][0].transcript;
-      statusText.textContent = "He recibido tu mensaje. Aún falta conectar mi inteligencia artificial.";
-    };
-    recognition.onerror = () => statusText.textContent = "No pude escuchar. Revisa el permiso del micrófono.";
-    recognition.start();
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
   }
-
-  function stop() {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    statusText.textContent = "Voz detenida.";
-  }
+});
 </script>
+
 </body>
 </html>
