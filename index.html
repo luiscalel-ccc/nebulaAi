@@ -221,8 +221,7 @@ async function sendMessage() {
     sendButton.disabled = false;
   }
 }
-
-function speakLast() {
+unction speakLast() {
   if (!lastAnswer) {
     statusText.textContent = "Todavía no tengo una respuesta para leer.";
     return;
@@ -248,7 +247,7 @@ function speakLast() {
 
   window.speechSynthesis.speak(speech);
   statusText.textContent = "NÉBULA está hablando...";
-}
+
 
 function listen() {
   const Recognition =
