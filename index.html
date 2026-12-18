@@ -239,6 +239,7 @@ function speakLast() {
   speech.rate = 0.92;
 
   const voices = window.speechSynthesis.getVoices();
+  alert(voices.map(v => v.name + " (" + v.lang + ")").join("\n"));
   console.log("VOCES DISPONIBLES:", voices.map(v => ({
   nombre: v.name,
   idioma: v.lang
